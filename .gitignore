@@ -30,5 +30,13 @@ results/
 
 # Config
 config.json
+configs/temp.json
+
+# LaTeX / Reports
+*.pdf
+*.aux
+*.log
+*.toc
+*.out
 
 TODO.md

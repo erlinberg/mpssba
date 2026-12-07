@@ -1,28 +1,53 @@
-#top_bar {
-    height: auto;
+#main_layout {
+    width: 100%;
+    height: 100%;
+}
+
+#left_panel {
+    width: 65%;
+    height: 100%;
     margin: 1 2;
-    align: left middle;
+}
+
+#right_panel {
+    width: 35%;
+    height: 100%;
+    margin: 1 2 1 0;
 }
 
 #search_input {
-    width: 2fr;
-    margin: 0 1 0 0;
+    width: 100%;
+    margin-bottom: 1;
 }
 
-#plot_type_select {
-    width: 1fr;
-    margin: 0 1 0 0;
+#runs_list {
+    height: 1fr;
+    border: round $primary;
+    background: $boost;
+}
+
+#metadata_panel {
+    height: 1fr;
+    border: round $secondary;
+    padding: 1;
+    overflow-y: auto;
+    background: $boost;
+    margin-bottom: 1;
+}
+
+#plot_types_title {
+    margin-bottom: 1;
+    margin-left: 1;
+}
+
+#plot_types_list {
+    height: 40%;
+    border: round $accent;
+    background: $boost;
+    margin-bottom: 1;
 }
 
 #plot_button {
-    width: auto;
-    margin: 0;
-}
-
-SelectionList {
-    margin: 0 2 1 2;
-    border: round $primary;
-    height: 1fr;
-    background: $boost;
-    padding: 0 1;
+    width: 100%;
+    margin-top: 1;
 }

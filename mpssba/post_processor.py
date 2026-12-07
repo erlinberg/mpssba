@@ -2,6 +2,7 @@ import os
 import pandas as pd
 import numpy as np
 import pickle
+import quimb.tensor as qtn
 from qfso.models.approximate.metrics import wht
 from mpssba.masks import build_boolean_mask
 from mpssba.config import Config
@@ -9,6 +10,7 @@ from mpssba.metrics import (
     calculate_hamming_mass_distribution, 
     calculate_correlation_mass_distribution,
     calculate_covariance_error,
+    calculate_covariance_error_by_path_length,
     calculate_wht_deltas,
 )
 
@@ -42,8 +44,13 @@ class PostProcessor:
             data = pickle.load(f)
             
         wht_snapshots = []
-        for mps in data["snapshots"]:
-            dense_state = mps.to_dense().flatten()
+        for tn in data["snapshots"]:
+            if isinstance(tn, qtn.MatrixProductState):
+                dense_state = tn.to_dense().flatten()
+            else:
+                t = tn.contract(all)
+                t_transposed = t.transpose(*[f"k{i}" for i in range(self.n_qubits)])
+                dense_state = t_transposed.data.flatten()
             probs = np.abs(dense_state) ** 2
             wht_vals = wht(probs)
             wht_snapshots.append(wht_vals)
@@ -68,6 +75,12 @@ class PostProcessor:
             for wht_t in wht_snapshots
         ]
         
+        first_tn = data["snapshots"][0]
+        cov_error_path_length_history = [
+            calculate_covariance_error_by_path_length(wht_t, exact_wht, self.n_qubits, first_tn)
+            for wht_t in wht_snapshots
+        ]
+        
         wht_deltas_history = [
             calculate_wht_deltas(wht_t, exact_wht, self.n_qubits, self.config.training.masking.type)
             for wht_t in wht_snapshots
@@ -75,8 +88,15 @@ class PostProcessor:
             
         df_cov_err = pd.DataFrame(cov_error_history, index=data["epochs"])
         df_cov_err.index.name = "Epoch"
+        
         cov_err_file = os.path.join(self.processed_dir, f"cov_error_history_{mask_name}{postfix}.csv")
         df_cov_err.to_csv(cov_err_file)
+
+        df_cov_path_len = pd.DataFrame(cov_error_path_length_history, index=data["epochs"])
+        df_cov_path_len.index.name = "Epoch"
+        
+        cov_path_file = os.path.join(self.processed_dir, f"cov_error_path_length_history_{mask_name}{postfix}.csv")
+        df_cov_path_len.to_csv(cov_path_file)
 
         df_deltas = pd.DataFrame(wht_deltas_history, index=data["epochs"])
         df_deltas.index.name = "Epoch"

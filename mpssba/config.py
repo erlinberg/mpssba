@@ -53,6 +53,7 @@ class OutputConfig:
     raw_dir: str = ""
     processed_dir: str = ""
     plot_dir: str = ""
+    save_mps_history: bool = True
 
 
 @dataclass
@@ -91,6 +92,7 @@ RUN_ID_FIELDS = [
     ("model.bond_dim", "bd"),
     ("batch.runs", "rn"),
     ("init.method", ""),
+    ("init.kwargs.structure", ""),
     ("dist.method", ""),
     ("dist.kwargs.target_entropy", "ent"),
     ("training.masking.type", ""),

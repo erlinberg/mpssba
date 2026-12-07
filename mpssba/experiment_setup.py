@@ -3,7 +3,7 @@ import quimb.tensor as qtn
 from typing import Optional
 from mpssba.config import Config
 
-from mpssba.generators import get_initial_mps, get_target_distribution
+from mpssba.generators import get_initial_network, get_target_distribution
 
 
 class ExperimentSetup:
@@ -19,14 +19,16 @@ class ExperimentSetup:
 
         self.wht_exact = wht(self.p_target)
 
-    def build_initial_mps(self) -> qtn.MatrixProductState:
-        """Returns a fresh MPS state based on the selected strategy."""
+    def build_initial_network(self) -> qtn.TensorNetwork:
+        """Returns a fresh Tensor Network state based on the selected strategy."""
         init_args = {
             "n_qubits": self.config.model.n_qubits,
             "bond_dim": self.config.model.bond_dim,
         }
         init_args.update(self.config.init.kwargs)
-        return get_initial_mps(
+        return get_initial_network(
             self.config.init.method,
             **init_args,
         )
+
+    build_initial_mps = build_initial_network  # Backwards compatibility alias

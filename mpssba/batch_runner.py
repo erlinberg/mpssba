@@ -8,7 +8,7 @@ from mpssba.config import Config
 import pandas as pd
 
 from mpssba.masks import build_boolean_mask
-from mpssba.trainer import MPSTrainer
+from mpssba.trainer import NetworkTrainer
 from mpssba.experiment_setup import ExperimentSetup
 from mpssba.post_processor import PostProcessor
 
@@ -30,7 +30,7 @@ class BatchRunner:
 
         data_mask, mask_name = build_boolean_mask(self.config, n_qubits)
         print(f"\n--- Starting Training for Mask: {mask_name} ---")
-        trainer = MPSTrainer(setup, data_mask=data_mask, mask_name=mask_name)
+        trainer = NetworkTrainer(setup, data_mask=data_mask, mask_name=mask_name)
         results = trainer.train()
 
         pkl_path = os.path.join(self.raw_data_dir, f"mps_history_{mask_name}{postfix}.pkl")

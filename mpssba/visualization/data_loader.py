@@ -101,6 +101,18 @@ class RunDataLoader:
         df.columns = df.columns.astype(int)
         return df
 
+    def get_cov_error_path_length_history(self, mask_name):
+        return self._aggregate(self._get_cov_error_path_length_history, mask_name)
+
+    def _get_cov_error_path_length_history(self, mask_name, postfix=""):
+        path = os.path.join(self.processed_dir, f"cov_error_path_length_history_{mask_name}{postfix}.csv")
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"Covariance error path length history for {mask_name} not found at {path}")
+        
+        df = pd.read_csv(path, index_col="Epoch")
+        df.columns = df.columns.astype(int)
+        return df
+
     def get_wht_deltas_history(self, mask_name):
         return self._aggregate(self._get_wht_deltas_history, mask_name)
 

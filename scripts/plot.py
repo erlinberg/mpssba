@@ -9,10 +9,18 @@ from mpssba.visualization.plotters import (
     plot_masses,
     plot_covariance,
     plot_learning_time,
+    plot_learning_time_heatmap,
+    plot_covariance_by_path_length,
+    plot_learning_time_by_path_length,
+    plot_tn_structure,
 )
 from mpssba.tui.plotter_tui import PlotterApp
 
+def format_run_label(run_dir):
+    """Format the run label for plotting."""
+    run_name = os.path.basename(os.path.normpath(run_dir))
 
+    return run_name[9:].replace("_", " ").upper()
 
 def main():
     parser = argparse.ArgumentParser(description="Unified Plotting for MPS Pipeline")
@@ -25,9 +33,10 @@ def main():
         help="Labels for the runs in the legend (must match the number of runs)",
     )
     parser.add_argument(
-        "--plot_type",
-        choices=["masses", "learning_curves", "deltas", "gradients", "covariance", "learning_time", "all"],
-        default="all",
+        "--plot_types",
+        nargs="+",
+        choices=["masses", "learning_curves", "deltas", "gradients", "covariance", "learning_time", "learning_time_heatmap", "covariance_path_length", "learning_time_path_length", "tn_structure", "all"],
+        default=["all"],
         help="What to plot",
     )
     parser.add_argument(
@@ -47,7 +56,7 @@ def main():
             raise ValueError("No runs selected in TUI.")
             
         args.runs = result["runs"]
-        args.plot_type = result.get("plot_type", "all")
+        args.plot_types = result.get("plot_types", ["all"])
 
     if args.labels and len(args.labels) != len(args.runs):
         raise ValueError("Number of labels must match number of runs.")
@@ -55,38 +64,48 @@ def main():
     labels = (
         args.labels
         if args.labels
-        else [os.path.basename(os.path.normpath(r)) for r in args.runs]
+        else [format_run_label(r) for r in args.runs]
     )
 
     runs = [RunDataLoader(r) for r in args.runs]
     masking_types = set(r.config.training.masking.type for r in runs)
 
-    # FIXME: Currently the masks corr_2body and corr_2body_lower are treated as the same for plotting purposes
-    # since they are essentially the same mask but we still need to keep difference with hamming mask and any other mask in the future.
-    # Currently this is a hacky solution to rely on the user choosing right runs, but we should consider a more robust way to handle this in the future.
-
-    # if len(masking_types) > 1:
-    #     raise ValueError(
-    #         "All runs must have the same masking type for combined plotting."
-    #     )
-
-    masking_type = masking_types.pop()
+    if masking_types:
+        masking_type = masking_types.pop()
+    else:
+        masking_type = "correlation"
     
+    if "all" in args.plot_types:
+        plot_types = ["masses", "learning_curves", "deltas", "covariance", "learning_time", "learning_time_heatmap", "covariance_path_length", "learning_time_path_length", "tn_structure"]
+    else:
+        plot_types = args.plot_types
 
-    if args.plot_type in ["masses", "all"]:
+    if "masses" in plot_types:
         plot_masses(runs, labels, masking_type)
 
-    if args.plot_type in ["learning_curves", "all"]:
+    if "learning_curves" in plot_types:
         plot_learning_curves(runs, labels)
 
-    if args.plot_type in ["deltas", "all"]:
+    if "deltas" in plot_types:
         plot_deltas(runs, labels, masking_type)
 
-    if args.plot_type in ["covariance", "all"]:
+    if "covariance" in plot_types:
         plot_covariance(runs, labels, masking_type)
 
-    if args.plot_type in ["learning_time", "all"]:
+    if "learning_time" in plot_types:
         plot_learning_time(runs, labels, args.threshold)
+        
+    if "learning_time_heatmap" in plot_types:
+        plot_learning_time_heatmap(runs, args.threshold)
+        
+    if "covariance_path_length" in plot_types:
+        plot_covariance_by_path_length(runs, labels, masking_type)
+
+    if "learning_time_path_length" in plot_types:
+        plot_learning_time_by_path_length(runs, labels, args.threshold)
+        
+    if "tn_structure" in plot_types:
+        plot_tn_structure(runs, labels)
 
     plt.show()
 

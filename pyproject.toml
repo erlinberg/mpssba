@@ -13,15 +13,18 @@ dependencies = [
     "quimb",
     "optax",
     "jax",
-    "jax[cuda13]",
     "jaxlib",
     "matplotlib",
     "numpy",
     "pandas",
     "qfso",
     "scienceplots",
-    "textual"
+    "textual",
+    "networkx"
 ]
+
+[project.optional-dependencies]
+cuda = ["jax[cuda13]"]
 
 [tool.setuptools]
 include-package-data = true
